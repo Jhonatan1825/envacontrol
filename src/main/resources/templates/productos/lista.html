@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('productos')}"></nav>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="ec-title h3 mb-0">Productos</h1>
+        <a class="btn ec-btn" th:href="@{/productos/nuevo}">Nuevo producto</a>
+    </div>
+    <div class="ec-panel">
+        <p class="ec-muted mb-0" th:if="${#lists.isEmpty(productos)}">Aún no hay productos registrados.</p>
+        <table class="table ec-table align-middle mb-0" th:unless="${#lists.isEmpty(productos)}">
+            <thead><tr><th>Código</th><th>Producto</th><th>Presentaciones</th><th class="text-end">Stock (unidades)</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${productos}">
+                <td th:text="${p.codigo}"></td>
+                <td th:text="${p.descripcion}"></td>
+                <td>
+                    <span class="badge text-bg-light border me-1" th:each="pr : ${p.presentaciones}" th:text="${pr.etiqueta}"></span>
+                    <span class="ec-muted" th:if="${#lists.isEmpty(p.presentaciones)}">Sin presentaciones</span>
+                </td>
+                <td class="text-end" th:text="${#numbers.formatInteger(p.stockUnidades, 1, 'COMMA')}"></td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/productos/{id}(id=${p.id})}">Ver</a>
+                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/productos/{id}/editar(id=${p.id})}">Editar</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

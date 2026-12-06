@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('precios')}"></nav>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="ec-title h3 mb-0">Historial de precios</h1>
+        <a class="btn btn-outline-secondary" th:href="@{/precios(clienteId=${clienteId})}">Volver a precios</a>
+    </div>
+    <form class="ec-panel mb-3" th:action="@{/precios/historial}" method="get">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="clienteId">Cliente</label>
+                <select class="form-select" id="clienteId" name="clienteId" required>
+                    <option value="">Seleccione un cliente</option>
+                    <option th:each="c : ${clientes}" th:value="${c.id}" th:selected="${clienteId != null and clienteId == c.id}" th:text="${c.nombre}"></option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="productoId">Producto</label>
+                <select class="form-select" id="productoId" name="productoId">
+                    <option value="">Todos</option>
+                    <option th:each="p : ${productos}" th:value="${p.id}" th:selected="${productoId != null and productoId == p.id}" th:text="${p.codigo + ' · ' + p.descripcion}"></option>
+                </select>
+            </div>
+            <div class="col-md-2"><label class="form-label" for="desde">Desde</label><input type="date" class="form-control" id="desde" name="desde" th:value="${desde}"></div>
+            <div class="col-md-2"><label class="form-label" for="hasta">Hasta</label><input type="date" class="form-control" id="hasta" name="hasta" th:value="${hasta}"></div>
+            <div class="col-md-1"><button class="btn ec-btn w-100" type="submit">Filtrar</button></div>
+        </div>
+    </form>
+    <div class="ec-panel" th:if="${cliente != null}">
+        <h2 class="h6">Precios de <span th:text="${cliente.nombre}"></span></h2>
+        <p class="ec-muted mb-0" th:if="${#lists.isEmpty(registros)}">Sin historial para los filtros elegidos.</p>
+        <table class="table ec-table align-middle mb-0" th:unless="${#lists.isEmpty(registros)}">
+            <thead><tr><th>Producto</th><th>Presentación</th><th class="text-end">Precio</th><th>Inicio</th><th>Fin</th><th>Estado</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${registros}">
+                <td th:text="${r.presentacion.producto.codigo + ' · ' + r.presentacion.producto.descripcion}"></td>
+                <td th:text="${r.presentacion.etiqueta}"></td>
+                <td class="text-end" th:text="${'S/ ' + #numbers.formatDecimal(r.precio, 1, 'COMMA', 2, 'POINT')}"></td>
+                <td th:text="${#temporals.format(r.vigenteDesde, 'dd/MM/yyyy')}"></td>
+                <td th:text="${r.vigenteHasta != null ? #temporals.format(r.vigenteHasta, 'dd/MM/yyyy') : '—'}"></td>
+                <td><span class="badge" th:classappend="${r.vigenteHasta == null} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${r.vigenteHasta == null} ? 'Vigente' : 'Histórico'"></span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="ec-muted mt-2">Los registros del historial son de solo lectura.</p>
+</main>
+</body>
+</html>

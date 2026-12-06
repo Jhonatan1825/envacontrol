@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('clientes')}"></nav>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="ec-title h3 mb-0">Clientes</h1>
+        <a class="btn ec-btn" th:href="@{/clientes/nuevo}">Nuevo cliente</a>
+    </div>
+    <form class="row g-2 mb-3" th:action="@{/clientes}" method="get">
+        <div class="col-sm-8 col-md-6"><input type="search" class="form-control" name="q" th:value="${q}" placeholder="Buscar por nombre o documento"></div>
+        <div class="col-auto"><button class="btn ec-btn" type="submit">Buscar</button></div>
+        <div class="col-auto" th:if="${q != null and !q.isBlank()}"><a class="btn btn-outline-secondary" th:href="@{/clientes}">Limpiar</a></div>
+    </form>
+    <div class="ec-panel">
+        <p class="ec-muted mb-0" th:if="${#lists.isEmpty(clientes)}">No se encontraron clientes.</p>
+        <table class="table ec-table align-middle mb-0" th:unless="${#lists.isEmpty(clientes)}">
+            <thead><tr><th>Documento</th><th>Nombre o razón social</th><th>Teléfono</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${clientes}">
+                <td th:text="${c.tipoDocumento.etiqueta + ' ' + c.numeroDocumento}"></td>
+                <td th:text="${c.nombre}"></td>
+                <td th:text="${c.telefono}"></td>
+                <td><span class="badge" th:classappend="${c.activo} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${c.activo} ? 'Activo' : 'Desactivado'"></span></td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/clientes/{id}/editar(id=${c.id})}">Editar</a>
+                    <form class="d-inline" th:action="@{/clientes/{id}/estado(id=${c.id})}" method="post">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" th:text="${c.activo} ? 'Desactivar' : 'Activar'"></button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

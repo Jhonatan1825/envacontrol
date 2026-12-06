@@ -1,0 +1,18 @@
+:root { --ec-ink: #12313a; --ec-teal: #0f5b66; --ec-cap: #d8791a; --ec-bg: #f5f8f8; --ec-line: #d3dfe1; }
+body { background: var(--ec-bg); color: var(--ec-ink); font-family: "Segoe UI", system-ui, sans-serif; }
+.ec-navbar { background: var(--ec-teal); }
+.ec-navbar .nav-link, .ec-brand { color: #fff !important; }
+.ec-brand { font-weight: 700; letter-spacing: .02em; }
+.ec-navbar .nav-link:hover, .ec-navbar .ec-active { text-decoration: underline; text-decoration-color: var(--ec-cap); text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.ec-title { font-weight: 700; }
+.ec-lead { color: #3d5a62; max-width: 60ch; }
+.ec-card { display: flex; flex-direction: column; gap: .25rem; height: 100%; padding: 1.1rem; background: #fff;
+  border: 1px solid var(--ec-line); border-left: 5px solid var(--ec-cap); border-radius: 6px; color: var(--ec-ink); text-decoration: none; }
+.ec-card:hover { border-color: var(--ec-teal); border-left-color: var(--ec-cap); }
+.ec-card span { color: #4c6870; font-size: .92rem; }
+.ec-panel { background: #fff; border: 1px solid var(--ec-line); border-radius: 6px; padding: 1.25rem; }
+.ec-table th { background: #e6eef0; font-weight: 600; font-size: .9rem; }
+.ec-btn { background: var(--ec-teal); border-color: var(--ec-teal); color: #fff; }
+.ec-btn:hover { background: #0b464f; border-color: #0b464f; color: #fff; }
+.ec-stat { font-size: 1.8rem; font-weight: 700; color: var(--ec-teal); line-height: 1; }
+.ec-muted { color: #5a747b; font-size: .9rem; }

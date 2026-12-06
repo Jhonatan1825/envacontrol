@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('inventario')}"></nav>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+<main class="container py-4">
+    <h1 class="ec-title h3 mb-3">Registrar ingreso de producción</h1>
+    <form class="ec-panel" th:action="@{/inventario/ingreso}" th:object="${form}" method="post" novalidate style="max-width: 640px">
+    <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+        <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+    </div>
+        <div class="mb-3">
+            <label class="form-label" for="presentacionId">Producto y presentación</label>
+            <select class="form-select" th:field="*{presentacionId}" th:classappend="${#fields.hasErrors('presentacionId')} ? 'is-invalid'">
+                <option value="">Seleccione</option>
+                <option th:each="o : ${presentaciones}" th:value="${o.id}" th:text="${o.producto.codigo + ' · ' + o.producto.descripcion + ' · ' + o.etiqueta}"></option>
+            </select>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('presentacionId')}" th:errors="*{presentacionId}"></div>
+            
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="cantidad">Cantidad</label>
+            <input type="number" class="form-control" th:field="*{cantidad}" th:classappend="${#fields.hasErrors('cantidad')} ? 'is-invalid'" min="1" step="1">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('cantidad')}" th:errors="*{cantidad}"></div>
+            <div class="form-text">En la presentación elegida. Ejemplo: 3 paquetes de 50 suman 150 unidades al stock.</div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="observacion">Observación (opcional)</label>
+            <input type="text" class="form-control" th:field="*{observacion}" th:classappend="${#fields.hasErrors('observacion')} ? 'is-invalid'" maxlength="200">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('observacion')}" th:errors="*{observacion}"></div>
+            
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn ec-btn">Registrar ingreso</button>
+            <a class="btn btn-outline-secondary" th:href="@{/inventario}">Cancelar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

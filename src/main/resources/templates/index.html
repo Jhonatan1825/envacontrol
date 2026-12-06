@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('inicio')}"></nav>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+<main class="container py-4">
+    <h1 class="ec-title">Almacén y precios por cliente</h1>
+    <p class="lead ec-lead">Catálogo, clientes, precios con historial e inventario de Envaplas.</p>
+    <div class="row g-3 mt-1 mb-4">
+        <div class="col-md-4"><div class="ec-panel"><div class="ec-stat" th:text="${totalProductos}">0</div><div class="ec-muted">productos registrados</div></div></div>
+        <div class="col-md-4"><div class="ec-panel"><div class="ec-stat" th:text="${totalClientes}">0</div><div class="ec-muted">clientes registrados</div></div></div>
+        <div class="col-md-4"><div class="ec-panel"><div class="ec-stat" th:text="${totalMovimientos}">0</div><div class="ec-muted">movimientos de stock</div></div></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-3"><a class="ec-card" th:href="@{/productos}"><strong>Productos</strong><span>Botellas y tapas con presentaciones</span></a></div>
+        <div class="col-md-6 col-lg-3"><a class="ec-card" th:href="@{/clientes}"><strong>Clientes</strong><span>Registro y búsqueda</span></a></div>
+        <div class="col-md-6 col-lg-3"><a class="ec-card" th:href="@{/precios}"><strong>Precios</strong><span>Por cliente, con historial</span></a></div>
+        <div class="col-md-6 col-lg-3"><a class="ec-card" th:href="@{/inventario}"><strong>Inventario</strong><span>Stock e ingresos de producción</span></a></div>
+    </div>
+</main>
+</body>
+</html>

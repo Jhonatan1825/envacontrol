@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: envacontrol
+  profiles:
+    active: dev               # carga datos de prueba; en producción usar SPRING_PROFILES_ACTIVE=prod (ver README)
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3307}/${DB_NAME:envacontrol}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima
+    username: ${DB_USER:envacontrol}
+    password: ${DB_PASSWORD:envacontrol}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none          # el esquema lo crea Flyway (db/migration), no Hibernate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: America/Lima
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  mvc:
+    format:
+      date: iso
+  thymeleaf:
+    cache: false
+  web:
+    locale: es_PE
+
+server:
+  port: 8080

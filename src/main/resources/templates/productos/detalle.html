@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('productos')}"></nav>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="ec-title h3 mb-0"><span th:text="${producto.codigo}"></span> · <span th:text="${producto.descripcion}"></span></h1>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary" th:href="@{/productos/{id}/editar(id=${producto.id})}">Editar</a>
+            <a class="btn btn-outline-secondary" th:href="@{/productos}">Volver</a>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="ec-panel">
+                <h2 class="h6">Datos</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Tipo</dt><dd class="col-sm-8" th:text="${producto.tipo.etiqueta}"></dd>
+                    <dt class="col-sm-4">Material</dt><dd class="col-sm-8" th:text="${producto.material}"></dd>
+                    <dt class="col-sm-4" th:if="${producto.capacidadMl != null}">Capacidad</dt><dd class="col-sm-8" th:if="${producto.capacidadMl != null}" th:text="${producto.capacidadMl + ' ml'}"></dd>
+                    <dt class="col-sm-4" th:if="${producto.colorTapa != null}">Color de tapa</dt><dd class="col-sm-8" th:if="${producto.colorTapa != null}" th:text="${producto.colorTapa}"></dd>
+                    <dt class="col-sm-4">Stock actual</dt><dd class="col-sm-8" th:text="${#numbers.formatInteger(producto.stockUnidades, 1, 'COMMA') + ' unidades'}"></dd>
+                </dl>
+            </div>
+            <div class="ec-panel mt-3">
+                <h2 class="h6">Presentaciones</h2>
+                <p class="ec-muted mb-0" th:if="${#lists.isEmpty(producto.presentaciones)}">Todavía no tiene presentaciones. Agregue al menos una para poder registrar stock y precios.</p>
+                <table class="table ec-table mb-0" th:unless="${#lists.isEmpty(producto.presentaciones)}">
+                    <thead><tr><th>Presentación</th><th class="text-end">Equivale a (unidades)</th></tr></thead>
+                    <tbody>
+                    <tr th:each="pr : ${producto.presentaciones}">
+                        <td th:text="${pr.tipo.etiqueta}"></td>
+                        <td class="text-end" th:text="${#numbers.formatInteger(pr.equivalenciaUnidades, 1, 'COMMA')}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <form class="ec-panel" th:action="@{/productos/{id}/presentaciones(id=${producto.id})}" th:object="${presentacionForm}" method="post" novalidate>
+                <h2 class="h6">Agregar presentación</h2>
+    <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+        <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+    </div>
+                <div class="mb-3">
+            <label class="form-label" for="tipo">Presentación</label>
+            <select class="form-select" th:field="*{tipo}" th:classappend="${#fields.hasErrors('tipo')} ? 'is-invalid'">
+                <option value="">Seleccione</option>
+                <option th:each="o : ${tiposPresentacion}" th:value="${o}" th:text="${o.etiqueta}"></option>
+            </select>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}"></div>
+            
+                </div>
+                <div class="mb-3">
+            <label class="form-label" for="equivalenciaUnidades">Equivalencia en unidades</label>
+            <input type="number" class="form-control" th:field="*{equivalenciaUnidades}" th:classappend="${#fields.hasErrors('equivalenciaUnidades')} ? 'is-invalid'" min="1">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('equivalenciaUnidades')}" th:errors="*{equivalenciaUnidades}"></div>
+            <div class="form-text">Cuántas unidades trae una presentación (por ejemplo, 50 por paquete).</div>
+                </div>
+                <button type="submit" class="btn ec-btn">Agregar</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

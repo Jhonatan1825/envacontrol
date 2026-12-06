@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('productos')}"></nav>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+<main class="container py-4">
+    <h1 class="ec-title h3 mb-3" th:text="${titulo}">Producto</h1>
+    <form class="ec-panel" th:action="@{${accion}}" th:object="${form}" method="post" novalidate>
+    <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+        <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+    </div>
+        <div class="row g-3">
+            <div class="col-md-6">
+            <label class="form-label" for="tipo">Tipo de producto</label>
+            <select class="form-select" th:field="*{tipo}" th:classappend="${#fields.hasErrors('tipo')} ? 'is-invalid'">
+                <option value="">Seleccione</option>
+                <option th:each="o : ${tipos}" th:value="${o}" th:text="${o.etiqueta}"></option>
+            </select>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}"></div>
+            
+            </div>
+            <div class="col-md-6">
+            <label class="form-label" for="material">Material</label>
+            <input type="text" class="form-control" th:field="*{material}" th:classappend="${#fields.hasErrors('material')} ? 'is-invalid'" maxlength="40">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('material')}" th:errors="*{material}"></div>
+            
+            </div>
+            <div class="col-md-6" id="grupoCapacidad">
+            <label class="form-label" for="capacidadMl">Capacidad (ml)</label>
+            <input type="number" class="form-control" th:field="*{capacidadMl}" th:classappend="${#fields.hasErrors('capacidadMl')} ? 'is-invalid'" min="1">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('capacidadMl')}" th:errors="*{capacidadMl}"></div>
+            <div class="form-text">Solo botellas.</div>
+            </div>
+            <div class="col-md-6" id="grupoColor">
+            <label class="form-label" for="colorTapa">Color de la tapa</label>
+            <input type="text" class="form-control" th:field="*{colorTapa}" th:classappend="${#fields.hasErrors('colorTapa')} ? 'is-invalid'" maxlength="30">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('colorTapa')}" th:errors="*{colorTapa}"></div>
+            <div class="form-text">Solo tapas.</div>
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn ec-btn">Guardar</button>
+            <a class="btn btn-outline-secondary" th:href="@{/productos}">Cancelar</a>
+        </div>
+    </form>
+    <script>
+        const tipo = document.getElementById('tipo');
+        function alternar() {
+            document.getElementById('grupoCapacidad').style.display = tipo.value === 'TAPA' ? 'none' : '';
+            document.getElementById('grupoColor').style.display = tipo.value === 'BOTELLA' ? 'none' : '';
+        }
+        tipo.addEventListener('change', alternar);
+        alternar();
+    </script>
+</main>
+</body>
+</html>

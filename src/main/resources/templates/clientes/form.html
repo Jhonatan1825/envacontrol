@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('clientes')}"></nav>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+<main class="container py-4">
+    <h1 class="ec-title h3 mb-3" th:text="${titulo}">Cliente</h1>
+    <form class="ec-panel" th:action="@{${accion}}" th:object="${form}" method="post" novalidate>
+    <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+        <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+    </div>
+        <div class="row g-3">
+            <div class="col-md-4">
+            <label class="form-label" for="tipoDocumento">Tipo de documento</label>
+            <select class="form-select" th:field="*{tipoDocumento}" th:classappend="${#fields.hasErrors('tipoDocumento')} ? 'is-invalid'">
+                <option value="">Seleccione</option>
+                <option th:each="o : ${tiposDocumento}" th:value="${o}" th:text="${o.etiqueta}"></option>
+            </select>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('tipoDocumento')}" th:errors="*{tipoDocumento}"></div>
+            
+            </div>
+            <div class="col-md-8">
+            <label class="form-label" for="numeroDocumento">Número de documento</label>
+            <input type="text" class="form-control" th:field="*{numeroDocumento}" th:classappend="${#fields.hasErrors('numeroDocumento')} ? 'is-invalid'" maxlength="11" inputmode="numeric">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('numeroDocumento')}" th:errors="*{numeroDocumento}"></div>
+            <div class="form-text">RUC: 11 dígitos. DNI: 8 dígitos.</div>
+            </div>
+            <div class="col-12">
+            <label class="form-label" for="nombre">Nombre o razón social</label>
+            <input type="text" class="form-control" th:field="*{nombre}" th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'" maxlength="150">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+            
+            </div>
+            <div class="col-md-5">
+            <label class="form-label" for="telefono">Teléfono</label>
+            <input type="text" class="form-control" th:field="*{telefono}" th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'" maxlength="20">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></div>
+            
+            </div>
+            <div class="col-md-7">
+            <label class="form-label" for="direccion">Dirección (opcional)</label>
+            <input type="text" class="form-control" th:field="*{direccion}" th:classappend="${#fields.hasErrors('direccion')} ? 'is-invalid'" maxlength="200">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}"></div>
+            
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn ec-btn">Guardar</button>
+            <a class="btn btn-outline-secondary" th:href="@{/clientes}">Cancelar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

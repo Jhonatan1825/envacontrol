@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('precios')}"></nav>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="ec-title h3 mb-0">Precios por cliente</h1>
+        <a class="btn btn-outline-secondary" th:href="@{/precios/historial(clienteId=${cliente != null ? cliente.id : null})}">Ver historial de precios</a>
+    </div>
+    <form class="row g-2 mb-3" th:action="@{/precios}" method="get">
+        <div class="col-md-6">
+            <label class="form-label" for="clienteSel">Cliente</label>
+            <select class="form-select" id="clienteSel" name="clienteId" onchange="this.form.submit()">
+                <option value="">Seleccione un cliente</option>
+                <option th:each="c : ${clientes}" th:value="${c.id}" th:selected="${cliente != null and cliente.id == c.id}"
+                        th:text="${c.nombre + (c.activo ? '' : ' (desactivado)')}"></option>
+            </select>
+        </div>
+        <noscript><div class="col-auto align-self-end"><button class="btn ec-btn" type="submit">Ver</button></div></noscript>
+    </form>
+
+    <div th:if="${cliente != null}" class="row g-3">
+        <div class="col-lg-7">
+            <div class="ec-panel">
+                <h2 class="h6">Precios vigentes de <span th:text="${cliente.nombre}"></span></h2>
+                <p class="ec-muted mb-0" th:if="${#lists.isEmpty(vigentes)}">Este cliente todavía no tiene precios asignados.</p>
+                <table class="table ec-table align-middle mb-0" th:unless="${#lists.isEmpty(vigentes)}">
+                    <thead><tr><th>Producto</th><th>Presentación</th><th class="text-end">Precio</th><th>Vigente desde</th></tr></thead>
+                    <tbody>
+                    <tr th:each="v : ${vigentes}">
+                        <td th:text="${v.presentacion.producto.codigo + ' · ' + v.presentacion.producto.descripcion}"></td>
+                        <td th:text="${v.presentacion.etiqueta}"></td>
+                        <td class="text-end" th:text="${'S/ ' + #numbers.formatDecimal(v.precio, 1, 'COMMA', 2, 'POINT')}"></td>
+                        <td th:text="${#temporals.format(v.vigenteDesde, 'dd/MM/yyyy')}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="ec-panel" th:unless="${cliente.activo}">
+                <p class="mb-0">El cliente está desactivado: no se le pueden asignar precios nuevos. Actívelo desde <a th:href="@{/clientes}">Clientes</a>.</p>
+            </div>
+            <form class="ec-panel" th:if="${cliente.activo}" th:action="@{/precios}" th:object="${form}" method="post" novalidate>
+                <h2 class="h6">Registrar precio</h2>
+    <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+        <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+    </div>
+                <input type="hidden" th:field="*{clienteId}">
+                <div class="mb-3">
+            <label class="form-label" for="presentacionId">Producto y presentación</label>
+            <select class="form-select" th:field="*{presentacionId}" th:classappend="${#fields.hasErrors('presentacionId')} ? 'is-invalid'">
+                <option value="">Seleccione</option>
+                <option th:each="o : ${presentaciones}" th:value="${o.id}" th:text="${o.producto.codigo + ' · ' + o.producto.descripcion + ' · ' + o.etiqueta}"></option>
+            </select>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('presentacionId')}" th:errors="*{presentacionId}"></div>
+            
+                </div>
+                <div class="mb-3">
+            <label class="form-label" for="precio">Precio (S/)</label>
+            <input type="number" class="form-control" th:field="*{precio}" th:classappend="${#fields.hasErrors('precio')} ? 'is-invalid'" step="0.01" min="0.01">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}"></div>
+            
+                </div>
+                <div class="mb-3">
+            <label class="form-label" for="vigenteDesde">Vigente desde</label>
+            <input type="date" class="form-control" th:field="*{vigenteDesde}" th:classappend="${#fields.hasErrors('vigenteDesde')} ? 'is-invalid'" >
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('vigenteDesde')}" th:errors="*{vigenteDesde}"></div>
+            <div class="form-text">Si ya había un precio vigente, se cierra el día anterior a esta fecha y pasa al historial.</div>
+                </div>
+                <button type="submit" class="btn ec-btn">Guardar precio</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>
