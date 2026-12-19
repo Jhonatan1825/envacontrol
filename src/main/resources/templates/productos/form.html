@@ -26,6 +26,13 @@
             <div class="invalid-feedback" th:if="${#fields.hasErrors('material')}" th:errors="*{material}"></div>
             
             </div>
+            <div class="col-md-6">
+                <label class="form-label" for="stockMinimo">Stock mínimo (unidades)</label>
+                <input type="number" class="form-control" th:field="*{stockMinimo}"
+                       th:classappend="${#fields.hasErrors('stockMinimo')} ? 'is-invalid'" min="0" step="1">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('stockMinimo')}" th:errors="*{stockMinimo}"></div>
+                <div class="form-text">Se mostrará una alerta cuando el stock llegue a este valor o sea menor.</div>
+            </div>
             <div class="col-md-6" id="grupoCapacidad">
             <label class="form-label" for="capacidadMl">Capacidad (ml)</label>
             <input type="number" class="form-control" th:field="*{capacidadMl}" th:classappend="${#fields.hasErrors('capacidadMl')} ? 'is-invalid'" min="1">

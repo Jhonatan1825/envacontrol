@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import com.envaplas.envacontrol.dto.IngresoForm;
+import com.envaplas.envacontrol.dto.SalidaForm;
 import com.envaplas.envacontrol.model.MovimientoStock;
 import com.envaplas.envacontrol.model.Presentacion;
 import com.envaplas.envacontrol.model.Producto;
@@ -65,6 +66,27 @@ class InventarioServiceTest {
         assertEquals(150L, m.getUnidades());
         assertEquals(250L, m.getStockResultante());
         assertEquals(TipoMovimiento.INGRESO, m.getTipo());
+    }
+
+    @Test
+    void salidaDescuentaUnidadesYRegistraTipoSalida() {
+        SalidaForm f = new SalidaForm();
+        f.setPresentacionId(1L);
+        f.setCantidad(1);
+        MovimientoStock m = service.registrarSalida(f);
+        assertEquals(50L, producto.getStockUnidades());
+        assertEquals(50L, m.getUnidades());
+        assertEquals(50L, m.getStockResultante());
+        assertEquals(TipoMovimiento.SALIDA, m.getTipo());
+    }
+
+    @Test
+    void salidaConStockInsuficienteSeRechazaSinModificarElStock() {
+        SalidaForm f = new SalidaForm();
+        f.setPresentacionId(1L);
+        f.setCantidad(3);
+        assertThrows(ReglaNegocioException.class, () -> service.registrarSalida(f));
+        assertEquals(100L, producto.getStockUnidades());
     }
 
     @Test

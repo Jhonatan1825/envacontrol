@@ -13,6 +13,10 @@ public class ProductoForm {
     @NotNull(message = "Seleccione el tipo de producto")
     private TipoProducto tipo;
 
+    @NotNull(message = "Ingrese el stock mínimo")
+    @Min(value = 0, message = "El stock mínimo no puede ser negativo")
+    private Long stockMinimo = 0L;
+
     @Min(value = 1, message = "La capacidad debe ser mayor que cero")
     private Integer capacidadMl;
 
@@ -26,12 +30,15 @@ public class ProductoForm {
     public static ProductoForm desde(Producto p) {
         ProductoForm f = new ProductoForm();
         f.tipo = p.getTipo();
+        f.stockMinimo = p.getStockMinimo();
         f.capacidadMl = p.getCapacidadMl();
         f.material = p.getMaterial();
         f.colorTapa = p.getColorTapa();
         return f;
     }
 
+    public Long getStockMinimo() { return stockMinimo; }
+    public void setStockMinimo(Long stockMinimo) { this.stockMinimo = stockMinimo; }
     public TipoProducto getTipo() { return tipo; }
     public void setTipo(TipoProducto tipo) { this.tipo = tipo; }
     public Integer getCapacidadMl() { return capacidadMl; }

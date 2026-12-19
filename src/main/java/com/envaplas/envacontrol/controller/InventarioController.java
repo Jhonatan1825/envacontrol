@@ -1,6 +1,7 @@
 package com.envaplas.envacontrol.controller;
 
 import com.envaplas.envacontrol.dto.IngresoForm;
+import com.envaplas.envacontrol.dto.SalidaForm;
 import com.envaplas.envacontrol.service.InventarioService;
 import com.envaplas.envacontrol.service.ProductoService;
 import com.envaplas.envacontrol.service.ReglaNegocioException;
@@ -11,6 +12,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -58,6 +60,51 @@ public class InventarioController {
         }
         cargarIngreso(model);
         return "inventario/ingreso";
+    }
+
+    /** HU-06: formulario para registrar una salida de almacén. */
+    @GetMapping("/salida")
+    public String nuevaSalida(Model model) {
+        model.addAttribute("form", new SalidaForm());
+        model.addAttribute("titulo", "Registrar salida");
+        model.addAttribute("presentaciones", productoService.listarPresentaciones());
+        return "inventario/salida";
+    }
+
+    @PostMapping("/salida")
+    public String registrarSalida(@Valid @ModelAttribute("form") SalidaForm form, BindingResult result,
+                                  Model model, RedirectAttributes ra) {
+        if (!result.hasErrors()) {
+            try {
+                var m = inventario.registrarSalida(form);
+                ra.addFlashAttribute("ok", "Salida registrada: -" + m.getUnidades()
+                        + " unidades. Stock actual: " + m.getStockResultante() + " unidades.");
+                return "redirect:/inventario";
+            } catch (ReglaNegocioException e) {
+                e.aplicarA(result);
+            }
+        }
+        model.addAttribute("titulo", "Registrar salida");
+        model.addAttribute("presentaciones", productoService.listarPresentaciones());
+        return "inventario/salida";
+    }
+
+    /** HU-06: kardex filtrado por producto. */
+    @GetMapping("/kardex/{productoId}")
+    public String kardex(@PathVariable Long productoId, Model model) {
+        var producto = productoService.obtener(productoId);
+        model.addAttribute("titulo", "Kardex " + producto.getCodigo());
+        model.addAttribute("producto", producto);
+        model.addAttribute("movimientos", inventario.kardex(productoId));
+        return "inventario/kardex";
+    }
+
+    /** HU-07: listado de productos con stock actual menor o igual al mínimo configurado. */
+    @GetMapping("/alertas")
+    public String alertas(Model model) {
+        model.addAttribute("titulo", "Alertas de stock mínimo");
+        model.addAttribute("productos", inventario.productosEnAlerta());
+        return "inventario/alertas";
     }
 
     private void cargarIngreso(Model model) {

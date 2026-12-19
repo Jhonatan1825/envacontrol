@@ -79,6 +79,7 @@ public class ProductoService {
 
     private void aplicar(Producto p, ProductoForm f) {
         p.setTipo(f.getTipo());
+        p.setStockMinimo(f.getStockMinimo());
         p.setMaterial(f.getMaterial().trim());
         if (f.getTipo() == TipoProducto.BOTELLA) {
             p.setCapacidadMl(f.getCapacidadMl());

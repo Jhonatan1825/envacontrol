@@ -23,6 +23,8 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
     @Query("select p from Producto p where p.id = :id")
     Optional<Producto> buscarParaActualizar(@Param("id") Long id);
 
-    /** HU-07: productos activos con stock menor o igual a un valor, de menor a mayor stock. */
-    List<Producto> findByActivoTrueAndStockUnidadesLessThanEqualOrderByStockUnidadesAsc(long stock);
+    /** HU-07: productos activos cuyo stock actual alcanzó su propio mínimo. */
+    @Query("select p from Producto p where p.activo = true and p.stockUnidades <= p.stockMinimo "
+            + "order by p.stockUnidades asc, p.codigo asc")
+    List<Producto> findActivosEnAlerta();
 }

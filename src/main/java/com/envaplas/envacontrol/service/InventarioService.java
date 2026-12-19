@@ -1,6 +1,7 @@
 package com.envaplas.envacontrol.service;
 
 import com.envaplas.envacontrol.dto.IngresoForm;
+import com.envaplas.envacontrol.dto.SalidaForm;
 import com.envaplas.envacontrol.model.MovimientoStock;
 import com.envaplas.envacontrol.model.Presentacion;
 import com.envaplas.envacontrol.model.Producto;
@@ -16,7 +17,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** HU-05: ingresos de producción. (Salidas y kardex llegan con HU-06.) */
+/** HU-05 ingresos, HU-06 salidas/kardex y HU-07 alertas de stock mínimo. */
 @Service
 public class InventarioService {
 
@@ -74,6 +75,57 @@ public class InventarioService {
             return null;
         }
         return a.getName();
+    }
+
+    /** HU-06: descuenta unidades y registra el movimiento en la misma transacción. */
+    @Transactional
+    public MovimientoStock registrarSalida(SalidaForm f) {
+        Presentacion presentacion = presentaciones.buscarConProducto(f.getPresentacionId())
+                .orElseThrow(() -> new ReglaNegocioException("presentacionId", "La presentación no existe"));
+        Producto producto = productos.buscarParaActualizar(presentacion.getProducto().getId())
+                .orElseThrow(() -> new ReglaNegocioException("presentacionId", "El producto no existe"));
+        if (!producto.isActivo()) {
+            throw new ReglaNegocioException("presentacionId", "El producto está inactivo");
+        }
+
+        long unidades;
+        try {
+            unidades = presentacion.aUnidades(f.getCantidad());
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new ReglaNegocioException("cantidad", "La cantidad debe ser un entero mayor que cero");
+        }
+        if (producto.getStockUnidades() < unidades) {
+            throw new ReglaNegocioException("cantidad", "Stock insuficiente. Disponible: "
+                    + producto.getStockUnidades() + " unidades; solicitado: " + unidades + " unidades.");
+        }
+
+        producto.setStockUnidades(producto.getStockUnidades() - unidades);
+        MovimientoStock m = new MovimientoStock();
+        m.setProducto(producto);
+        m.setPresentacion(presentacion);
+        m.setTipo(TipoMovimiento.SALIDA);
+        m.setCantidad(f.getCantidad());
+        m.setUnidades(unidades);
+        m.setStockResultante(producto.getStockUnidades());
+        String obs = f.getObservacion();
+        m.setObservacion(obs == null || obs.isBlank() ? null : obs.trim());
+        m.setUsuario(usuarioActual());
+        return movimientos.save(m);
+    }
+
+    /** HU-06: historial de movimientos del producto seleccionado. */
+    @Transactional(readOnly = true)
+    public List<MovimientoStock> kardex(Long productoId) {
+        if (!productos.existsById(productoId)) {
+            throw new RecursoNoEncontradoException("Producto no encontrado");
+        }
+        return movimientos.kardexPorProducto(productoId);
+    }
+
+    /** HU-07: compara el stock de cada producto con su propio mínimo. */
+    @Transactional(readOnly = true)
+    public List<Producto> productosEnAlerta() {
+        return productos.findActivosEnAlerta();
     }
 
     @Transactional(readOnly = true)

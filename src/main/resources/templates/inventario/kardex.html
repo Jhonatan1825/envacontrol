@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('inventario')}"></nav>
+<div th:replace="~{fragments/layout :: mensajes}"></div>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h1 class="ec-title h3 mb-1">Kardex de producto</h1>
+            <p class="ec-muted mb-0" th:text="${producto.codigo + ' · ' + producto.descripcion}"></p>
+        </div>
+        <a class="btn btn-outline-secondary" th:href="@{/inventario}">Volver al inventario</a>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-4"><div class="ec-panel"><div class="ec-muted">Stock actual</div><div class="h4 mb-0" th:text="${#numbers.formatInteger(producto.stockUnidades, 1, 'COMMA')} + ' unidades'"></div></div></div>
+        <div class="col-md-4"><div class="ec-panel"><div class="ec-muted">Stock mínimo</div><div class="h4 mb-0" th:text="${#numbers.formatInteger(producto.stockMinimo, 1, 'COMMA')} + ' unidades'"></div></div></div>
+        <div class="col-md-4"><div class="ec-panel"><div class="ec-muted">Estado</div><div class="h4 mb-0" th:text="${producto.enAlerta()} ? 'Alerta' : 'Normal'"></div></div></div>
+    </div>
+    <div class="ec-panel">
+        <p class="ec-muted mb-0" th:if="${#lists.isEmpty(movimientos)}">Este producto todavía no tiene movimientos registrados.</p>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(movimientos)}">
+            <table class="table ec-table align-middle mb-0">
+                <thead><tr><th>Fecha y hora</th><th>Tipo</th><th>Presentación</th><th class="text-end">Cantidad</th><th class="text-end">Unidades</th><th class="text-end">Stock resultante</th><th>Usuario</th><th>Observación</th></tr></thead>
+                <tbody>
+                <tr th:each="m : ${movimientos}">
+                    <td th:text="${#temporals.format(m.fechaHora, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td><span class="badge" th:classappend="${m.tipo.name() == 'INGRESO'} ? 'text-bg-success' : 'text-bg-warning'" th:text="${m.tipo.etiqueta}"></span></td>
+                    <td th:text="${m.presentacion.etiqueta}"></td>
+                    <td class="text-end" th:text="${m.cantidad}"></td>
+                    <td class="text-end" th:text="${(m.tipo.name() == 'INGRESO' ? '+' : '-') + #numbers.formatInteger(m.unidades, 1, 'COMMA')}"></td>
+                    <td class="text-end fw-semibold" th:text="${#numbers.formatInteger(m.stockResultante, 1, 'COMMA')}"></td>
+                    <td th:text="${m.usuario != null ? m.usuario : '—'}"></td>
+                    <td th:text="${m.observacion != null ? m.observacion : '—'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>
