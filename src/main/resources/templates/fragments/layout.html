@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:fragment="head(titulo)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,11 +11,20 @@
 <nav th:fragment="navbar(activo)" class="navbar navbar-expand-lg ec-navbar">
     <div class="container">
         <a class="navbar-brand ec-brand" th:href="@{/}">EnvaControl</a>
-        <ul class="navbar-nav ms-auto flex-row gap-3">
-            <li class="nav-item"><a class="nav-link" th:classappend="${activo == 'productos'} ? 'ec-active'" th:href="@{/productos}">Productos</a></li>
-            <li class="nav-item"><a class="nav-link" th:classappend="${activo == 'clientes'} ? 'ec-active'" th:href="@{/clientes}">Clientes</a></li>
-            <li class="nav-item"><a class="nav-link" th:classappend="${activo == 'precios'} ? 'ec-active'" th:href="@{/precios}">Precios</a></li>
-            <li class="nav-item"><a class="nav-link" th:classappend="${activo == 'inventario'} ? 'ec-active'" th:href="@{/inventario}">Inventario</a></li>
+        <ul class="navbar-nav ms-auto flex-row gap-3 align-items-center">
+            <li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:classappend="${activo == 'productos'} ? 'ec-active'" th:href="@{/productos}">Productos</a></li>
+            <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','VENTAS')"><a class="nav-link" th:classappend="${activo == 'clientes'} ? 'ec-active'" th:href="@{/clientes}">Clientes</a></li>
+            <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','VENTAS')"><a class="nav-link" th:classappend="${activo == 'precios'} ? 'ec-active'" th:href="@{/precios}">Precios</a></li>
+            <li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:classappend="${activo == 'inventario'} ? 'ec-active'" th:href="@{/inventario}">Inventario</a></li>
+            <li class="nav-item ec-user" sec:authorize="isAuthenticated()">
+                <span sec:authentication="name">usuario</span>
+                <span class="ec-muted-light">(<span sec:authorize="hasRole('ADMINISTRADOR')">Administrador</span><span sec:authorize="hasRole('VENTAS')">Ventas</span><span sec:authorize="hasRole('ALMACEN')">Almacén</span>)</span>
+            </li>
+            <li class="nav-item" sec:authorize="isAuthenticated()">
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-sm btn-outline-light">Cerrar sesión</button>
+                </form>
+            </li>
         </ul>
     </div>
 </nav>

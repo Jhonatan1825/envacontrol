@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Iniciar sesión')}"></head>
+<body>
+<main class="container py-5" style="max-width: 440px">
+    <h1 class="ec-title h3 text-center mb-1">EnvaControl</h1>
+    <p class="ec-muted text-center mb-4">Almacén y precios por cliente · Envaplas</p>
+    <form class="ec-panel" th:action="@{/login}" method="post">
+        <h2 class="h6 mb-3">Iniciar sesión</h2>
+        <div class="alert alert-danger" th:if="${param.error}">Usuario o clave incorrectos, o el usuario está desactivado.</div>
+        <div class="alert alert-success" th:if="${param.logout}">Sesión cerrada correctamente.</div>
+        <div class="mb-3">
+            <label class="form-label" for="username">Usuario</label>
+            <input type="text" class="form-control" id="username" name="username" autofocus required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="password">Clave</label>
+            <input type="password" class="form-control" id="password" name="password" required>
+        </div>
+        <button type="submit" class="btn ec-btn w-100">Ingresar</button>
+    </form>
+</main>
+</body>
+</html>

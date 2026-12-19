@@ -8,7 +8,7 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="ec-title h3 mb-0"><span th:text="${producto.codigo}"></span> · <span th:text="${producto.descripcion}"></span></h1>
         <div class="d-flex gap-2">
-            <a class="btn btn-outline-secondary" th:href="@{/productos/{id}/editar(id=${producto.id})}">Editar</a>
+            <a class="btn btn-outline-secondary" sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN')" th:href="@{/productos/{id}/editar(id=${producto.id})}">Editar</a>
             <a class="btn btn-outline-secondary" th:href="@{/productos}">Volver</a>
         </div>
     </div>
@@ -39,7 +39,7 @@
             </div>
         </div>
         <div class="col-lg-5">
-            <form class="ec-panel" th:action="@{/productos/{id}/presentaciones(id=${producto.id})}" th:object="${presentacionForm}" method="post" novalidate>
+            <form class="ec-panel" sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN')" th:action="@{/productos/{id}/presentaciones(id=${producto.id})}" th:object="${presentacionForm}" method="post" novalidate>
                 <h2 class="h6">Agregar presentación</h2>
     <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
         <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>

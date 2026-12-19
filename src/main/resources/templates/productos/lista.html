@@ -7,7 +7,7 @@
 <main class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="ec-title h3 mb-0">Productos</h1>
-        <a class="btn ec-btn" th:href="@{/productos/nuevo}">Nuevo producto</a>
+        <a class="btn ec-btn" sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN')" th:href="@{/productos/nuevo}">Nuevo producto</a>
     </div>
     <div class="ec-panel">
         <p class="ec-muted mb-0" th:if="${#lists.isEmpty(productos)}">Aún no hay productos registrados.</p>
@@ -24,7 +24,7 @@
                 <td class="text-end" th:text="${#numbers.formatInteger(p.stockUnidades, 1, 'COMMA')}"></td>
                 <td class="text-end text-nowrap">
                     <a class="btn btn-sm btn-outline-secondary" th:href="@{/productos/{id}(id=${p.id})}">Ver</a>
-                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/productos/{id}/editar(id=${p.id})}">Editar</a>
+                    <a class="btn btn-sm btn-outline-secondary" sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN')" th:href="@{/productos/{id}/editar(id=${p.id})}">Editar</a>
                 </td>
             </tr>
             </tbody>

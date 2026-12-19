@@ -16,3 +16,5 @@ body { background: var(--ec-bg); color: var(--ec-ink); font-family: "Segoe UI", 
 .ec-btn:hover { background: #0b464f; border-color: #0b464f; color: #fff; }
 .ec-stat { font-size: 1.8rem; font-weight: 700; color: var(--ec-teal); line-height: 1; }
 .ec-muted { color: #5a747b; font-size: .9rem; }
+.ec-user { color: #fff; font-size: .9rem; }
+.ec-muted-light { color: #cfe3e6; }

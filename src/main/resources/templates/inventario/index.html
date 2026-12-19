@@ -7,7 +7,7 @@
 <main class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="ec-title h3 mb-0">Inventario</h1>
-        <a class="btn ec-btn" th:href="@{/inventario/ingreso}">Registrar ingreso de producción</a>
+        <a class="btn ec-btn" sec:authorize="hasAnyRole('ADMINISTRADOR','ALMACEN')" th:href="@{/inventario/ingreso}">Registrar ingreso de producción</a>
     </div>
     <div class="ec-panel mb-3">
         <h2 class="h6">Stock actual</h2>
@@ -32,7 +32,7 @@
         <h2 class="h6">Últimos movimientos</h2>
         <p class="ec-muted mb-0" th:if="${#lists.isEmpty(movimientos)}">Todavía no hay movimientos.</p>
         <table class="table ec-table align-middle mb-0" th:unless="${#lists.isEmpty(movimientos)}">
-            <thead><tr><th>Fecha y hora</th><th>Tipo</th><th>Producto</th><th>Presentación</th><th class="text-end">Cantidad</th><th class="text-end">Unidades</th><th class="text-end">Stock resultante</th></tr></thead>
+            <thead><tr><th>Fecha y hora</th><th>Tipo</th><th>Producto</th><th>Presentación</th><th class="text-end">Cantidad</th><th class="text-end">Unidades</th><th class="text-end">Stock resultante</th><th>Usuario</th></tr></thead>
             <tbody>
             <tr th:each="m : ${movimientos}">
                 <td th:text="${#temporals.format(m.fechaHora, 'dd/MM/yyyy HH:mm')}"></td>
@@ -42,6 +42,7 @@
                 <td class="text-end" th:text="${m.cantidad}"></td>
                 <td class="text-end" th:text="${#numbers.formatInteger(m.unidades, 1, 'COMMA')}"></td>
                 <td class="text-end" th:text="${#numbers.formatInteger(m.stockResultante, 1, 'COMMA')}"></td>
+                <td th:text="${m.usuario != null ? m.usuario : '—'}"></td>
             </tr>
             </tbody>
         </table>

@@ -9,6 +9,9 @@ import com.envaplas.envacontrol.repository.MovimientoStockRepository;
 import com.envaplas.envacontrol.repository.PresentacionRepository;
 import com.envaplas.envacontrol.repository.ProductoRepository;
 import java.util.List;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -60,7 +63,17 @@ public class InventarioService {
         m.setStockResultante(producto.getStockUnidades());
         String obs = f.getObservacion();
         m.setObservacion(obs == null || obs.isBlank() ? null : obs.trim());
+        m.setUsuario(usuarioActual());
         return movimientos.save(m);
+    }
+
+    /** HU-08: nombre del usuario con sesión iniciada; null si no hay sesión (por ejemplo, en pruebas unitarias). */
+    private String usuarioActual() {
+        Authentication a = SecurityContextHolder.getContext().getAuthentication();
+        if (a == null || !a.isAuthenticated() || a instanceof AnonymousAuthenticationToken) {
+            return null;
+        }
+        return a.getName();
     }
 
     @Transactional(readOnly = true)
